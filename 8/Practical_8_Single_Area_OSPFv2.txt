@@ -1,0 +1,52 @@
+================================================================================
+PRACTICAL 8: DYNAMIC ROUTING DEPLOYMENT VIA SINGLE-AREA OSPFv2
+================================================================================
+AIM:
+  Configure and verify Dynamic Routing using Single-Area OSPFv2 in Cisco
+  Packet Tracer.
+
+THEORY:
+  OSPF (Open Shortest Path First v2, RFC 2328) is a classless, link-state
+  Interior Gateway Protocol (IGP) for IPv4:
+  - Uses Dijkstra's Shortest Path First (SPF) algorithm to build a loop-free
+    routing table based on link Cost (= Reference Bandwidth / Interface Bandwidth).
+  - Administrative Distance: 110.
+  - All routers in Single-Area OSPF belong to Backbone Area 0 (area 0).
+  - Network statements use a Wildcard Mask (inverse of subnet mask):
+      /24 (255.255.255.0)  -> wildcard 0.0.0.255
+      /30 (255.255.255.252)-> wildcard 0.0.0.3
+  - Routers discover neighbors using Hello packets (multicast 224.0.0.5) every
+    10s (Dead timer 40s on Ethernet/Serial).
+
+SETUP:
+  - Open OSPF_Topology_9.0.0.pkt in Cisco Packet Tracer 9.0+.
+  - Ensure all router interfaces have IP addresses configured and `no shutdown`.
+
+HOW TO RUN / CONFIGURE (CISCO IOS CLI):
+  On each Router (example for R1 with LAN 192.168.1.0/24 and WAN 10.0.0.0/30):
+    R1> enable
+    R1# configure terminal
+    R1(config)# router ospf 1
+    R1(config-router)# router-id 1.1.1.1
+    R1(config-router)# network 192.168.1.0 0.0.0.255 area 0
+    R1(config-router)# network 10.0.0.0 0.0.0.3 area 0
+    R1(config-router)# passive-interface gigabitEthernet 0/0
+    R1(config-router)# exit
+    R1# write memory
+
+  On R2 (LAN 192.168.2.0/24, WAN 10.0.0.0/30):
+    R2(config)# router ospf 1
+    R2(config-router)# router-id 2.2.2.2
+    R2(config-router)# network 192.168.2.0 0.0.0.255 area 0
+    R2(config-router)# network 10.0.0.0 0.0.0.3 area 0
+    R2(config-router)# exit
+
+  (Adjust network addresses/wildcards to match the exact interfaces in the .pkt.)
+
+VERIFICATION COMMANDS:
+  R1# show ip ospf neighbor     (Verify state = FULL)
+  R1# show ip route ospf        (Verify 'O' routes learned dynamically)
+  R1# show ip protocols         (Verify OSPF process ID, Router ID, Areas)
+  PC1> ping <PC2_IP>            (End-to-end ping across routers)
+  PC1> tracert <PC2_IP>         (Verify path through OSPF routers)
+================================================================================

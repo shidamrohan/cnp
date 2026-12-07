@@ -1,0 +1,16 @@
+# Compiled executables & object files
+*.exe
+*.o
+*.out
+
+# IDE
+.vscode/
+
+# Temporary transfer outputs
+received_file.txt
+received_audio.mp3
+received_video.mp4
+recv_script.py
+recv_sample.txt
+recv_audio.mp3
+recv_video.mp4

@@ -1,0 +1,53 @@
+================================================================================
+PRACTICAL 15: SUBNETTING & IP ADDRESSING SCHEMES IN PACKET TRACER
+================================================================================
+AIM:
+  Implement Subnetting and test IP Addressing Schemes using Cisco Packet Tracer.
+
+THEORY:
+  Subnetting divides a single large IP network into smaller logical subnetworks
+  (subnets) by borrowing bits from the Host portion into the Network portion:
+  - Number of Subnets      = 2^n   (n = borrowed host bits)
+  - Usable Hosts per Subnet= 2^h - 2  (h = remaining host bits; -2 for Network
+                                       ID and Broadcast address)
+  - Subnet Mask (CIDR /p)  : First p bits are 1, remaining (32-p) bits are 0.
+  - Block Size             = 256 - (value of interesting octet in subnet mask)
+
+  Example: Subnetting 192.168.1.0/24 into 4 equal subnets (FLSM, borrow n=2 -> /26):
+    Subnet Mask = 255.255.255.192 (/26), Block Size = 256 - 192 = 64, 62 hosts/subnet.
+    +--------+---------------+-----------------+-------------------------------+---------------+
+    | Subnet | Network ID    | First Usable IP | Last Usable IP                | Broadcast IP  |
+    +--------+---------------+-----------------+-------------------------------+---------------+
+    |   1    | 192.168.1.0   | 192.168.1.1     | 192.168.1.62                  | 192.168.1.63  |
+    |   2    | 192.168.1.64  | 192.168.1.65    | 192.168.1.126                 | 192.168.1.127 |
+    |   3    | 192.168.1.128 | 192.168.1.129   | 192.168.1.190                 | 192.168.1.191 |
+    |   4    | 192.168.1.192 | 192.168.1.193   | 192.168.1.254                 | 192.168.1.255 |
+    +--------+---------------+-----------------+-------------------------------+---------------+
+
+SETUP:
+  - Open Subnetting_Topology_9.0.0.pkt in Cisco Packet Tracer 9.0+.
+  - Inspect each router interface & PC in the topology to match its assigned subnet.
+
+HOW TO RUN / CONFIGURE (CISCO IOS CLI):
+  Example Router Interface Configuration for Subnets 1 & 2:
+    Router> enable
+    Router# configure terminal
+    Router(config)# interface gigabitEthernet 0/0
+    Router(config-if)# ip address 192.168.1.1 255.255.255.192
+    Router(config-if)# no shutdown
+    Router(config-if)# exit
+    Router(config)# interface gigabitEthernet 0/1
+    Router(config-if)# ip address 192.168.1.65 255.255.255.192
+    Router(config-if)# no shutdown
+    Router(config-if)# exit
+
+  PC IP Configuration (Desktop -> IP Configuration):
+    - PC in Subnet 1: IP 192.168.1.2, Mask 255.255.255.192, Gateway 192.168.1.1
+    - PC in Subnet 2: IP 192.168.1.66, Mask 255.255.255.192, Gateway 192.168.1.65
+
+VERIFICATION:
+  1. Router# show ip interface brief   (Verify all interfaces are up/up)
+  2. Router# show ip route             (Verify directly connected /26 subnets)
+  3. PC1> ping 192.168.1.1             (Default gateway test)
+  4. PC1> ping 192.168.1.66            (Cross-subnet connectivity test)
+================================================================================

@@ -1,0 +1,61 @@
+================================================================================
+PRACTICAL 14: PACKET FORMAT ANALYSIS (ETHERNET, IP, TCP, UDP) IN WIRESHARK/FIDDLER
+================================================================================
+AIM:
+  Analyze packet formats of Ethernet, IP, TCP, and UDP captured using
+  Wireshark / Fiddler in peer-to-peer mode for wired and wireless networks.
+
+THEORY (HEADER FORMATS):
+  1. Ethernet II Frame Header (14 Bytes - Data Link Layer, Wired):
+     +---------------------+---------------------+---------------+
+     | Dest MAC (6 Bytes)  | Src MAC (6 Bytes)   | Type (2B)     |
+     +---------------------+---------------------+---------------+
+     - EtherType: 0x0800 = IPv4, 0x0806 = ARP, 0x86DD = IPv6.
+     - Note (Wired vs Wireless): Wired uses 802.3/Ethernet II (2 MACs).
+       Wireless captures on Wi-Fi often appear as Ethernet II (fake Ethernet
+       header added by Windows NDIS/Npcap) unless Monitor Mode is enabled,
+       which shows raw IEEE 802.11 frames (Frame Control, 3-4 MAC addresses).
+
+  2. IPv4 Header (20 Bytes minimum - Network Layer):
+     - Version (4b = 4), IHL (4b = 5 -> 20B), DSCP/ECN (8b), Total Length (16b)
+     - Identification (16b), Flags (3b: DF/MF), Fragment Offset (13b)
+     - TTL (8b), Protocol (8b: 1=ICMP, 6=TCP, 17=UDP), Header Checksum (16b)
+     - Source IP (32b), Destination IP (32b)
+
+  3. TCP Header (20 Bytes minimum - Transport Layer, Connection-Oriented):
+     - Source Port (16b), Destination Port (16b)
+     - Sequence Number (32b), Acknowledgment Number (32b)
+     - Data Offset (4b), Flags (SYN, ACK, FIN, RST, PSH, URG), Window Size (16b)
+     - Checksum (16b), Urgent Pointer (16b)
+
+  4. UDP Header (8 Bytes fixed - Transport Layer, Connectionless):
+     - Source Port (16b), Destination Port (16b)
+     - Length (16b: header + payload), Checksum (16b)
+
+SETUP:
+  - Peer-to-Peer Wired/Wireless Network: Two PCs connected via Ethernet Switch
+    or Wi-Fi Access Point (or single PC loopback for quick test).
+  - Wireshark (with Npcap) installed; optionally Fiddler Classic/Everywhere for
+    HTTP/HTTPS TCP session inspection.
+
+HOW TO RUN & ANALYZE:
+  1. Open Wireshark -> Select Wired ("Ethernet") OR Wireless ("Wi-Fi") adapter.
+     (For loopback testing on 1 PC, use "Adapter for loopback traffic capture".)
+  2. Generate traffic in PowerShell:
+       - ICMP/IP : ping <peer_ip>
+       - TCP     : curl.exe -4 --http1.1 http://example.com  (or Practical 10/18)
+       - UDP     : nslookup example.com 8.8.8.8            (or Practical 13/19)
+  3. Apply Wireshark Display Filters:
+       - All IPv4 packets : eth && ip
+       - TCP packets      : tcp
+       - UDP packets      : udp
+       - Peer-to-peer     : ip.addr == <peer_ip>
+  4. Expand Packet Details Pane for one packet of each type and record:
+       - Frame / Ethernet II : Src MAC, Dst MAC, Type (0x0800)
+       - Internet Protocol v4: Version, Header Length, Total Length, TTL, Protocol, Src/Dst IP
+       - TCP                 : Src/Dst Port, Seq, Ack, Flags (SYN/ACK/PSH/FIN), Window Size
+       - UDP                 : Src/Dst Port, Length, Checksum
+  5. Fiddler (Optional for HTTP/TCP):
+       - Start Fiddler -> Run `curl http://example.com` -> Inspect Request/Response
+         headers, Raw tab, and Statistics (TCP/IP connection timing).
+================================================================================

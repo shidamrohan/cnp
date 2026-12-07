@@ -1,0 +1,114 @@
+================================================================================
+PRACTICAL 2: SMALL NETWORK SETUP, NETWORKING COMMANDS & PACKET TRACER
+================================================================================
+AIM:
+  a) Set up a small wired and wireless network of 2 to 4 computers using
+     Hub/Switch/Access Point (LAN card, cables, AP config, unique IPs, ping)
+     and practice networking commands:
+     ping, pathping, ipconfig/ifconfig, arp, netstat, nbtstat, nslookup,
+     route, tracert/traceroute, nmap.
+  b) Switch and Router Configuration using Cisco Packet Tracer and Switch
+     Port Assignment.
+
+================================================================================
+PART A: THEORY & PHYSICAL SETUP
+================================================================================
+1. LAN Card (NIC):
+   - Network Interface Card connects each PC to the wired Ethernet medium (RJ-45)
+     or wireless Wi-Fi medium. Identified by a 48-bit MAC address.
+
+2. Twisted-Pair Ethernet Cables (RJ-45, TIA/EIA-568):
+   - T568B Pinout (1 to 8):
+     1: White-Orange, 2: Orange, 3: White-Green, 4: Blue,
+     5: White-Blue,   6: Green,  7: White-Brown, 8: Brown
+   - Straight-Through Cable (T568B on both ends): Connects unlike devices
+     (PC <-> Switch, Switch <-> Router).
+   - Crossover Cable (T568A on one end, T568B on other): Connects like devices
+     directly (PC <-> PC, Switch <-> Switch, Router <-> Router).
+
+3. Wired & Wireless Setup (2 to 4 PCs):
+   - Connect PCs to Switch/Hub via Straight-Through Cat5e/Cat6 cables.
+   - Connect Access Point (AP) to Switch, configure SSID + WPA2-PSK password.
+   - Assign unique static IPv4 addresses on all PCs in the same subnet:
+       PC1: 192.168.1.10 / 255.255.255.0
+       PC2: 192.168.1.11 / 255.255.255.0
+       PC3: 192.168.1.12 / 255.255.255.0
+       PC4: 192.168.1.13 / 255.255.255.0
+   - Test connectivity: ping 192.168.1.11
+
+================================================================================
+PART A: HANDS-ON NETWORKING COMMANDS (HOW TO RUN)
+================================================================================
+  1. ping <ip/host>       : Tests reachability & round-trip time (ICMP Echo).
+       Example: ping 192.168.1.11   |   ping -n 4 8.8.8.8
+
+  2. pathping <ip/host>   : Combines ping + tracert; shows packet loss per hop.
+       Example: pathping 8.8.8.8
+
+  3. ipconfig / ifconfig  : Displays IP, Subnet Mask, Gateway (Windows: ipconfig /all;
+                            Linux: ifconfig or ip addr).
+
+  4. arp -a               : Displays & manages IP-to-MAC ARP cache table.
+
+  5. netstat -ano         : Shows active TCP/UDP connections, listening ports & PIDs.
+
+  6. nbtstat -n / -a <ip> : Shows NetBIOS over TCP/IP name table (Windows LAN).
+
+  7. nslookup <domain/ip> : Queries DNS servers for A/PTR records.
+       Example: nslookup www.google.com   |   nslookup 8.8.8.8
+
+  8. route print          : Displays IPv4/IPv6 routing table.
+       Add route: route add 10.0.0.0 mask 255.0.0.0 192.168.1.1
+
+  9. tracert / traceroute : Traces path/hops packets take to destination.
+       Example: tracert 8.8.8.8   (Linux: traceroute 8.8.8.8)
+
+ 10. nmap <target>        : Network exploration & port/service scanner.
+       Example: nmap -sP 192.168.1.0/24   (ping sweep)
+                nmap -sT 192.168.1.10     (TCP port scan)
+
+================================================================================
+PART B: CISCO PACKET TRACER - SWITCH & ROUTER CONFIG + PORT ASSIGNMENT
+================================================================================
+File included: Practical_2_Blank_9.0.0.pkt (open in Cisco Packet Tracer 9.0+).
+
+1. Topology Setup:
+   - Place 1 Router (e.g., 2911/1941), 1 Switch (2960), and 2-4 PCs.
+   - Connect PCs -> Switch (FastEthernet0/1, 0/2, ...).
+   - Connect Switch (Gig0/1) -> Router (Gig0/0).
+
+2. Router Configuration (CLI):
+     Router> enable
+     Router# configure terminal
+     Router(config)# hostname R1
+     R1(config)# interface gigabitEthernet 0/0
+     R1(config-if)# ip address 192.168.1.1 255.255.255.0
+     R1(config-if)# no shutdown
+     R1(config-if)# exit
+     R1(config)# exit
+     R1# show ip interface brief
+
+3. Switch Configuration & Port Assignment (VLAN & Access Ports):
+     Switch> enable
+     Switch# configure terminal
+     Switch(config)# hostname SW1
+     SW1(config)# vlan 10
+     SW1(config-vlan)# name LAB_PC
+     SW1(config-vlan)# exit
+     SW1(config)# interface range fastEthernet 0/1 - 4
+     SW1(config-if-range)# switchport mode access
+     SW1(config-if-range)# switchport access vlan 10
+     SW1(config-if-range)# no shutdown
+     SW1(config-if-range)# exit
+     SW1(config)# interface vlan 10
+     SW1(config-if)# ip address 192.168.1.2 255.255.255.0
+     SW1(config-if)# no shutdown
+     SW1(config-if)# exit
+     SW1(config)# exit
+     SW1# show vlan brief
+     SW1# show interfaces status
+
+4. Verification:
+   - Set PC Default Gateway to 192.168.1.1.
+   - From PC Command Prompt: ping 192.168.1.1 (Router) and ping 192.168.1.11 (PC2).
+================================================================================
